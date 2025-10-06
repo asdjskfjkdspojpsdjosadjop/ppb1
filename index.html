@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop</title>
+  <!-- TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /*
+      Ключевые цвета и эффекты:
+      - Header: bg-white/80 + backdrop-blur + border
+      - Кнопка: bg-emerald-600 hover:bg-emerald-700
+      - Модалка: градиент from-rose-500 to-amber-400
+      - Фон страницы: bg-slate-50
+      - Тексты: text-slate-900 / text-slate-600 / и т.д.
+    */
+    body {
+      max-width: 390px;
+      margin: auto;
+      padding-top: 4rem; /* Отступ под фиксированный хедер */
+    }
+
+    /* Новая анимация "галочки" */
+    .success-wrap {
+      width: 64px;
+      height: 64px;
+      display: inline-block;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,.25));
+      animation: pop .6s ease-out both;
+    }
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      display: block;
+    }
+    .success-icon__ring {
+      stroke: rgba(255,255,255,.45);
+      stroke-width: 3;
+      fill: none;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: ring-draw .7s cubic-bezier(.33,.8,.33,1) forwards;
+    }
+    .success-icon__check {
+      stroke: #fff;
+      stroke-width: 4;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 70;
+      stroke-dashoffset: 70;
+      animation: check-draw .5s cubic-bezier(.65,.05,.36,1) .45s forwards;
+    }
+    @keyframes pop {
+      0%   { transform: scale(.85) rotate(-6deg); }
+      60%  { transform: scale(1.1) rotate(4deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    @keyframes ring-draw {
+      0%   { stroke-dashoffset: 220; opacity: .9; }
+      100% { stroke-dashoffset: 0;   opacity: 1; }
+    }
+    @keyframes check-draw {
+      0%   { stroke-dashoffset: 70; }
+      100% { stroke-dashoffset: 0; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans">
+  <!-- Header -->
+  <header class="fixed top-0 left-0 right-0 flex items-center justify-between p-4 bg-white/80 backdrop-blur border-b border-slate-200 shadow-sm z-50">
+    <!-- Новая иконка: grid (вместо «бургер») -->
+    <button id="burger" class="p-2 text-slate-900" aria-label="Открыть меню">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <rect x="3" y="3" width="8" height="8" rx="2" stroke-width="2"></rect>
+        <rect x="13" y="3" width="8" height="8" rx="2" stroke-width="2"></rect>
+        <rect x="3" y="13" width="8" height="8" rx="2" stroke-width="2"></rect>
+        <rect x="13" y="13" width="8" height="8" rx="2" stroke-width="2"></rect>
+      </svg>
+    </button>
+
+    <h1 class="text-xl font-bold text-slate-900">Phone Bundle</h1>
+
+    <!-- Новая иконка: shopping bag (вместо тележки) -->
+    <button id="cart-btn" class="relative p-2 text-slate-900" aria-label="Открыть корзину">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M6 7h12l-1 12H7L6 7z" stroke-width="2" stroke-linejoin="round"></path>
+        <path d="M9 7a3 3 0 0 1 6 0" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <span id="cart-count" class="absolute -top-1 -right-1 bg-rose-600 text-white rounded-full text-xs px-1">0</span>
+      <span class="sr-only">Количество товаров в корзине</span>
+    </button>
+  </header>
+
+  <!-- Main content -->
+  <main id="products-view" class="p-4 grid grid-cols-2 gap-4">
+    <!-- Карточки генерируются скриптом -->
+  </main>
+
+  <!-- Cart page -->
+  <section id="cart-view" class="hidden p-4">
+    <h2 class="text-2xl font-semibold text-emerald-800 mb-4">Cart</h2>
+    <div id="cart-items" class="space-y-4"></div>
+    <button id="get-products" class="mt-6 w-full py-3 bg-emerald-600 text-white rounded-lg text-lg shadow-md hover:bg-emerald-700 transition">
+      Get insights
+    </button>
+  </section>
+
+  <!-- Modal -->
+  <div id="modal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden" role="dialog" aria-modal="true">
+    <div class="bg-gradient-to-r from-rose-500 to-amber-400 text-white p-6 rounded-xl text-center space-y-4 shadow-2xl">
+      <div class="flex justify-center">
+        <!-- Новая галочка -->
+        <div class="success-wrap" aria-hidden="true">
+          <svg class="success-icon" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+            <circle class="success-icon__ring" cx="36" cy="36" r="30"></circle>
+            <path class="success-icon__check" d="M22 38 L32 48 L52 27"></path>
+          </svg>
+        </div>
+      </div>
+      <p class="text-lg font-semibold tracking-wide">Get insights!</p>
+      <!-- Кнопку и старый текст удалил по запросу -->
+    </div>
+  </div>
+
+  <script>
+    // Новые изображения (6 шт.)
+    const IMG1 = 'https://i.ibb.co/HLmXGLgp/2025-10-03-16-26-24.png';
+    const IMG2 = 'https://i.ibb.co/8n9gM1wp/2025-10-03-16-26-34.png';
+    const IMG3 = 'https://i.ibb.co/0RJcTgg0/2025-10-03-16-26-40.png';
+    const IMG4 = 'https://i.ibb.co/yBxhYyxH/2025-10-03-16-26-46.png';
+    const IMG5 = 'https://i.ibb.co/JFxm8ScW/2025-10-03-16-26-52.png';
+    const IMG6 = 'https://i.ibb.co/4RD5FvLy/2025-10-03-16-26-59.png';
+
+    // Товары
+    const products = [
+      { id: 1, name: 'iPhone 16 Pro Max', img: IMG1 },
+      { id: 2, name: 'iPhone 14',          img: IMG2 },
+      { id: 3, name: 'iPhone 15 Pro',      img: IMG3 },
+      { id: 4, name: 'iPhone 16',          img: IMG4 },
+      { id: 5, name: 'iPhone 16e',         img: IMG5 },
+      { id: 6, name: 'iPhone 16',          img: IMG6 },
+      // Временно повторяю изображения, чтобы все карточки были с фото
+      { id: 7, name: 'iPhone 16 Pro Max',  img: IMG1 },
+      { id: 8, name: 'iPhone 13',          img: IMG2 },
+    ];
+    const cart = new Set();
+
+    const productsView = document.getElementById('products-view');
+    const cartView = document.getElementById('cart-view');
+    const cartCount = document.getElementById('cart-count');
+    const modal = document.getElementById('modal');
+
+    function renderProducts() {
+      productsView.innerHTML = '';
+      products.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl shadow-lg p-3 flex flex-col transition border border-transparent';
+        card.id = `prod-${p.id}`;
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.name}" class="rounded-lg mb-2 object-cover h-40 w-full" />
+          <div class="flex items-center justify-between">
+            <h3 class="font-medium text-base text-slate-900 pr-2">${p.name}</h3>
+            <!-- Новая иконка: plus-circle -->
+            <button class="add-cart focus:outline-none text-emerald-600 hover:text-emerald-800" aria-label="Добавить в корзину">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
+                <path d="M12 8v8M8 12h8" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </button>
+          </div>`;
+        const btn = card.querySelector('.add-cart');
+        btn.addEventListener('click', () => {
+          if (cart.has(p.id)) {
+            cart.delete(p.id);
+            card.classList.remove('border-4', 'border-emerald-500');
+            card.classList.add('border-transparent');
+          } else {
+            cart.add(p.id);
+            card.classList.remove('border-transparent');
+            card.classList.add('border-4', 'border-emerald-500');
+          }
+          cartCount.textContent = cart.size;
+        });
+        productsView.appendChild(card);
+      });
+    }
+
+    document.getElementById('cart-btn').addEventListener('click', () => {
+      productsView.classList.add('hidden');
+      cartView.classList.remove('hidden');
+      renderCart();
+    });
+
+    // Вернуться к товарам по кнопке "бургер"
+    document.getElementById('burger').addEventListener('click', () => {
+      cartView.classList.add('hidden');
+      productsView.classList.remove('hidden');
+    });
+
+    function renderCart() {
+      const container = document.getElementById('cart-items');
+      container.innerHTML = '';
+      cart.forEach(id => {
+        const p = products.find(x => x.id === id);
+        const el = document.createElement('div');
+        el.className = 'flex items-center bg-white rounded-2xl shadow-xl p-4 space-x-4';
+        el.innerHTML = `
+          <img src="${p.img}" alt="${p.name}" class="h-20 w-20 rounded-lg object-cover"/>
+          <div class="flex-1">
+            <h3 class="text-lg font-semibold text-slate-900 mb-1">${p.name}</h3>
+          </div>`;
+        container.appendChild(el);
+      });
+      if (cart.size === 0) container.innerHTML = '<p class="text-slate-600">В корзине пока пусто</p>';
+    }
+
+    // Открыть модалку
+    document.getElementById('get-products').addEventListener('click', () => {
+      modal.classList.remove('hidden');
+    });
+
+    // Закрытие модалки кликом по фону
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+
+    // Закрытие модалки по Esc
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') modal.classList.add('hidden');
+    });
+
+    // Инициализация
+    renderProducts();
+  </script>
+</body>
+</html>
